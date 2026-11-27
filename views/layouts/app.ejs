@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title || 'Dashboard' %> — Plant Coaction Affiliate AI</title>
+    <% if (isProd) { %>
+        <link rel="stylesheet" href="/build/app.css">
+        <script type="module" src="/build/app.js"></script>
+    <% } else { %>
+        <script type="module" src="/@vite/client"></script>
+        <script type="module" src="/resources/js/app.js"></script>
+    <% } %>
+</head>
+<body x-data="{ sidebarOpen: false }" class="min-h-screen flex bg-[#f6f8f6]">
+    <!-- Mobile backdrop -->
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+           class="fixed inset-y-0 left-0 z-40 w-64 bg-forest-950 text-slate-200 flex flex-col transition-transform duration-200 lg:static lg:flex-shrink-0">
+        <div class="px-5 py-4 border-b border-forest-800/80 flex items-center justify-between">
+            <div>
+                <div class="text-sm font-semibold tracking-tight text-white flex items-center gap-2">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <%= brandName || 'Plant Coaction' %>
+                </div>
+                <div class="text-[11px] text-emerald-200/70 mt-0.5">Universal Affiliate Studio · @plant.coaction</div>
+            </div>
+            <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-white text-sm">✕</button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 text-sm">
+            <div>
+                <a href="/dashboard" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                    Dashboard
+                </a>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/50">TikTok</div>
+                <div class="space-y-0.5">
+                    <a href="/dashboard/tiktok" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/tiktok' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Akun TikTok
+                    </a>
+                    <a href="/dashboard/tiktok/analytics" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/tiktok/analytics' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Analytics
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/50">Affiliate</div>
+                <div class="space-y-0.5">
+                    <a href="/dashboard/affiliate" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/affiliate' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Kesiapan Affiliate
+                    </a>
+                    <a href="/dashboard/affiliate/products" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/affiliate/products' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Riset Produk
+                    </a>
+                    <a href="/dashboard/affiliate/products/approved" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/affiliate/products/approved' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Produk Disetujui
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/50">Content &amp; Video Studio</div>
+                <div class="space-y-0.5">
+                    <a href="/dashboard/content" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/dashboard/content' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Content Library &amp; Approval
+                    </a>
+                    <a href="/dashboard/content/research" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/dashboard/content/research') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        AI Content Research
+                    </a>
+                    <a href="/dashboard/content/scripts" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/dashboard/content/scripts') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        AI Script &amp; Voiceover
+                    </a>
+                    <a href="/dashboard/content/assets" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/dashboard/content/assets') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Visual Asset Manager
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/50">Operasional &amp; Modul</div>
+                <div class="space-y-0.5">
+                    <a href="/strategy" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/strategy' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Strategi &amp; Pilar Konten
+                    </a>
+                    <a href="/agents" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/agents' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        AI Agent
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/50">AI Provider &amp; Pengaturan</div>
+                <div class="space-y-0.5">
+                    <a href="/settings/ai-providers" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/settings/ai-providers') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        AI Provider (OpenRouter / Gemini)
+                    </a>
+                    <a href="/settings/tts" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/settings/tts') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Text-to-Speech (Gemini / Cloud)
+                    </a>
+                    <a href="/settings/general" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath.startsWith('/settings/general') ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Pengaturan Umum &amp; Queue
+                    </a>
+                    <a href="/activity-logs" class="flex items-center px-2.5 py-2 rounded-lg <%= currentPath === '/activity-logs' ? 'bg-forest-800 text-white font-medium' : 'text-slate-300 hover:bg-forest-900 hover:text-white' %>">
+                        Log Aktivitas
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="px-4 py-3 border-t border-forest-800/80 text-xs text-emerald-200/70 flex items-center justify-between">
+            <span class="truncate"><%= user ? user.name : 'Guest' %></span>
+            <form method="POST" action="/logout">
+                <button type="submit" class="text-rose-300 hover:text-rose-200 font-medium">Keluar</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white border-b border-slate-200/80 px-5 py-3 flex items-center justify-between gap-4 sticky top-0 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button @click="sidebarOpen = true" class="lg:hidden btn-secondary !px-2.5 !py-1.5">Menu</button>
+                <div>
+                    <h1 class="text-base font-semibold text-slate-900 truncate"><%= header || 'Dashboard' %></h1>
+                    <% if (typeof subheader !== 'undefined' && subheader) { %>
+                        <p class="text-xs text-slate-500 truncate"><%= subheader %></p>
+                    <% } %>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-medium">
+                    WIB · <%= nowWib %>
+                </span>
+                <span class="badge-muted">Fase 3.1</span>
+            </div>
+        </header>
+
+        <main class="flex-1 p-5 max-w-7xl w-full mx-auto space-y-5">
+            <% if (flashStatus) { %>
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    <%= flashStatus %>
+                </div>
+            <% } %>
+
+            <% if (flashErrors && flashErrors.length > 0) { %>
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <div class="font-semibold mb-1">Periksa kembali input Anda:</div>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        <% for (const err of flashErrors) { %>
+                            <li><%= err %></li>
+                        <% } %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <%- body %>
+        </main>
+    </div>
+</body>
+</html>

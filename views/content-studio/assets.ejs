@@ -1,0 +1,119 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-4">
+        <form method="POST" action="/dashboard/content/assets/upload" enctype="multipart/form-data"
+              x-data="{ uploading: false }" @submit="uploading = true"
+              class="panel p-4 space-y-3 sticky top-20">
+            <h2 class="text-sm font-semibold text-slate-900">Unggah Aset Visual / Audio Legal</h2>
+            <p class="text-[11px] text-slate-500">
+                Sistem tidak mengambil gambar produk sembarangan dari internet. Unggah aset milik Anda sendiri atau aset berlisensi legal.
+            </p>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Pilih File</label>
+                <input type="file" name="asset_file" required accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.mp3,.wav"
+                       class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-forest-50 file:text-forest-800 hover:file:bg-forest-100">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Jenis / Label Visual</label>
+                <select name="category_tag" required class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                    <% for (const [k, lbl] of Object.entries(categoryTags)) { %>
+                        <option value="<%= k %>"><%= lbl %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Kategori Produk (Opsional)</label>
+                <select name="product_category_id" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                    <option value="">— Pilih Kategori —</option>
+                    <% for (const root of categoryTree) { %>
+                        <option value="<%= root.id %>" <%= categoryFilter === root.id ? 'selected' : '' %>><%= root.name %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Tautkan ke Produk (Opsional)</label>
+                <select name="affiliate_product_id" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                    <option value="">— Tanpa Produk Tertentu —</option>
+                    <% for (const p of products) { %>
+                        <option value="<%= p.id %>" <%= productFilter === p.id ? 'selected' : '' %>><%= p.name %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Proyek Konten</label>
+                <select name="generated_content_id" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
+                    <option value="">— Galeri Umum —</option>
+                    <% for (const c of contents) { %>
+                        <option value="<%= c.id %>" <%= contentFilter === c.id ? 'selected' : '' %>><%= c.title %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <button type="submit" :disabled="uploading" class="btn-primary w-full text-xs">
+                <span x-show="!uploading">Unggah Aset</span>
+                <span x-show="uploading" x-cloak>Mengunggah...</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="lg:col-span-8 space-y-3.5">
+        <form method="GET" action="/dashboard/content/assets" class="panel p-3 flex flex-wrap items-center gap-2 text-xs">
+            <select name="type" onchange="this.form.submit()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                <option value="">Jenis Media: Semua</option>
+                <option value="image" <%= typeFilter === 'image' ? 'selected' : '' %>>Gambar</option>
+                <option value="video" <%= typeFilter === 'video' ? 'selected' : '' %>>Video</option>
+                <option value="bg_music" <%= typeFilter === 'bg_music' ? 'selected' : '' %>>Musik Latar</option>
+            </select>
+            <select name="category_id" onchange="this.form.submit()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                <option value="">Kategori: Semua</option>
+                <% for (const root of categoryTree) { %>
+                    <option value="<%= root.id %>" <%= categoryFilter === root.id ? 'selected' : '' %>><%= root.name %></option>
+                <% } %>
+            </select>
+            <a href="/dashboard/content/assets" class="text-slate-500 hover:text-slate-800 ml-auto">Reset (<%= assets.length %>)</a>
+        </form>
+
+        <% if (assets.length === 0) { %>
+            <div class="panel p-10 text-center text-xs text-slate-500">
+                Belum ada aset yang cocok dengan filter. Unggah foto produk, video demo, atau musik latar legal di sebelah kiri.
+            </div>
+        <% } else { %>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <% for (const asset of assets) { %>
+                    <div class="panel overflow-hidden flex flex-col">
+                        <div class="h-44 bg-slate-900 flex items-center justify-center relative overflow-hidden">
+                            <% if (asset.asset_type === 'image') { %>
+                                <img src="/dashboard/content/assets/<%= asset.id %>/preview" alt="<%= asset.original_name %>" class="w-full h-full object-cover">
+                            <% } else if (asset.asset_type === 'video') { %>
+                                <video muted playsinline preload="metadata" controls class="w-full h-full object-cover" src="/dashboard/content/assets/<%= asset.id %>/preview"></video>
+                            <% } else { %>
+                                <div class="p-3 w-full text-center space-y-2">
+                                    <span class="badge-ok">Musik Latar</span>
+                                    <audio controls class="w-full h-8" src="/dashboard/content/assets/<%= asset.id %>/preview"></audio>
+                                </div>
+                            <% } %>
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-950/75 text-white text-[10px] font-medium uppercase">
+                                <%= asset.asset_type %>
+                            </span>
+                        </div>
+
+                        <div class="p-3 space-y-2 text-xs flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="font-semibold text-slate-800 truncate" title="<%= asset.original_name %>"><%= asset.original_name %></div>
+                                <div class="text-[11px] text-slate-500 mt-0.5"><%= Math.round((asset.file_size_bytes || 0) / 1024) %> KB</div>
+                            </div>
+
+                            <form method="POST" action="/dashboard/content/assets/<%= asset.id %>/delete" onsubmit="return confirm('Hapus aset ini?')">
+                                <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-800 w-full text-right">Hapus Aset</button>
+                            </form>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+</div>

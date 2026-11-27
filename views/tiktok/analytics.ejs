@@ -1,0 +1,18 @@
+<div class="space-y-4">
+    <div class="panel p-6 text-center space-y-2">
+        <span class="badge-muted">Akses Analytics Belum Tersedia</span>
+        <h2 class="text-sm font-semibold text-slate-900">Data Analytics TikTok Belum Tersedia Melalui Integrasi Resmi</h2>
+        <p class="text-xs text-slate-500 max-w-xl mx-auto">
+            Aplikasi tidak menampilkan angka dummy atau estimasi palsu. Hubungkan akun TikTok pada menu <a href="/dashboard/tiktok" class="text-forest-700 underline">Akun TikTok</a> dengan izin <code>user.info.stats</code> untuk statistik ringkas akun.
+        </p>
+    </div>
+
+    <div class="panel p-5 space-y-3">
+        <h3 class="text-sm font-semibold text-slate-900">Kebutuhan Izin &amp; Batasan API Resmi TikTok</h3>
+        <ul class="list-disc pl-5 text-xs text-slate-600 space-y-1.5">
+            <% for (const reqItem of analyticsAvailability.missing_requirements) { %>
+                <li><%= reqItem %></li>
+            <% } %>
+        </ul>
+    </div>
+</div>

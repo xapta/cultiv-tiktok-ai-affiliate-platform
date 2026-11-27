@@ -1,0 +1,217 @@
+<%
+    const scenePreviewData = scenes.map((s) => {
+        const asset = visualAssets.find((a) => a.id === s.media_asset_id && a.asset_type === 'image');
+        return {
+            id: s.id,
+            order: s.scene_order,
+            title: s.title,
+            overlay: s.overlay_text,
+            duration: s.duration_seconds,
+            imageUrl: asset ? '/dashboard/content/assets/' + asset.id + '/preview' : null,
+        };
+    });
+    const firstSubText = subtitles[0]?.text || scenes[0]?.overlay_text || project.title;
+%>
+
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-xs">
+        <a href="/dashboard/content" class="text-slate-500 hover:text-slate-800">← Content Library</a>
+        <span class="text-slate-300">/</span>
+        <a href="/dashboard/content/scripts?content_id=<%= project.generated_content_id %>" class="text-slate-500 hover:text-slate-800">Edit Naskah</a>
+        <span class="text-slate-300">/</span>
+        <span class="font-semibold text-slate-800"><%= project.title %></span>
+        <span class="badge-muted"><%= categoryName || 'General' %></span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="/dashboard/content?inspect=<%= project.generated_content_id %>" class="btn-secondary text-xs">Review &amp; Approval</a>
+        <form method="POST" action="/dashboard/content/editor/<%= project.id %>/render">
+            <button type="submit" class="btn-primary text-xs">Render Video (Remotion)</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5"
+     x-data="videoEditorStudio({
+        scenes: <%= JSON.stringify(scenePreviewData) %>,
+        templateSlug: '<%= project.template_slug || 'product_showcase' %>',
+        subtitleEnabled: <%= project.subtitle_enabled ? 'true' : 'false' %>,
+        subtitlePreview: <%= JSON.stringify(firstSubText) %>,
+        renderStatus: '<%= latestJob?.status || project.status || 'draft' %>',
+        renderProgress: <%= latestJob?.progress_percent || 0 %>,
+        renderStage: <%= JSON.stringify(latestJob?.stage || 'Siap dirender') %>,
+     })">
+
+    <div class="lg:col-span-4 space-y-4">
+        <div class="panel p-4 space-y-3 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-800">Preview Vertikal 9:16</span>
+                <span class="badge-muted text-[11px]"><%= project.width %>×<%= project.height %> · <%= project.fps %> FPS</span>
+            </div>
+
+            <div class="mx-auto w-full max-w-[260px] aspect-[9/16] rounded-xl overflow-hidden border border-slate-800 shadow relative flex flex-col justify-between p-4 text-white"
+                 style="background: linear-gradient(160deg, <%= themeTokens.bgPrimary %> 0%, <%= themeTokens.bgSecondary %> 55%, <%= themeTokens.bgPrimary %> 100%);">
+                <template x-if="activeScene && activeScene.imageUrl">
+                    <img :src="activeScene.imageUrl" alt="Scene preview" class="absolute inset-0 w-full h-full object-cover opacity-55">
+                </template>
+                <div class="relative z-10 flex items-center justify-between text-[10px]">
+                    <span class="px-2 py-0.5 rounded-full font-semibold"
+                          style="background: <%= themeTokens.badgeBg %>; color: <%= themeTokens.badgeText %>;"
+                          x-text="templateSlug.replace('_', ' ').toUpperCase()"></span>
+                    <span class="px-2 py-0.5 rounded-full bg-black/50 text-slate-200" x-text="'Scene ' + (activeSceneIndex + 1) + '/' + scenes.length"></span>
+                </div>
+                <div class="relative z-10 my-auto bg-black/50 backdrop-blur-sm rounded-lg p-3 border border-white/15">
+                    <div class="text-[10px] font-semibold" style="color: <%= themeTokens.accentColor %>;" x-text="activeScene ? activeScene.title : 'Scene'"></div>
+                    <div class="text-xs font-bold leading-snug mt-1" x-text="activeScene ? activeScene.overlay : ''"></div>
+                </div>
+                <div class="relative z-10 space-y-2 pb-4">
+                    <div x-show="subtitleEnabled" class="bg-black/75 rounded-lg px-2.5 py-1.5 text-center text-[11px] font-semibold text-white border border-white/15" x-text="subtitlePreview"></div>
+                    <div class="text-[9px] text-slate-300/80 text-center"><%= categoryName || 'General Product' %> · Safe-Area TikTok 9:16</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-1">
+                <template x-for="(sc, idx) in scenes" :key="sc.id">
+                    <button type="button" @click="activeSceneIndex = idx"
+                            :class="activeSceneIndex === idx ? 'bg-forest-700 text-white' : 'bg-slate-100 text-slate-600'"
+                            class="px-2 py-0.5 rounded text-[10px] font-medium"
+                            x-text="'S' + (idx + 1) + ' (' + sc.duration + 's)'"></button>
+                </template>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-700">Status Render Remotion</span>
+                    <span class="uppercase font-semibold text-[11px] text-slate-600" x-text="renderStatus"></span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-forest-600 transition-all duration-300" :style="'width: ' + renderProgress + '%'"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                    <span x-text="renderStage"></span>
+                    <span x-text="renderProgress + '%'"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-8 space-y-4">
+        <form method="POST" action="/dashboard/content/editor/<%= project.id %>/save" class="space-y-4">
+            <div class="panel p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-900">1. Template Remotion &amp; Tema Visual Kategori</h2>
+                    <button type="submit" class="btn-primary text-xs">Simpan Perubahan Editor</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Judul Video</label>
+                        <input type="text" name="title" value="<%= project.title %>" required
+                               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tema Visual Kategori</label>
+                        <select name="visual_theme_preset" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                            <% for (const [pk, pl] of Object.entries(themePresets)) { %>
+                                <option value="<%= pk %>" <%= activeThemePreset === pk ? 'selected' : '' %>><%= pl %></option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Teks CTA Penutup</label>
+                        <input type="text" name="cta_text" value="<%= project.cta_text %>"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1.5">Pilih Template Video Universal (10 Gaya Visual)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                        <% for (const tpl of templates) { %>
+                            <label class="cursor-pointer rounded-lg border p-2.5 text-xs transition block"
+                                   :class="templateSlug === '<%= tpl.value %>' ? 'border-forest-600 bg-emerald-50/70 ring-1 ring-forest-500' : 'border-slate-200 hover:bg-slate-50'">
+                                <div class="flex items-center gap-2">
+                                    <input type="radio" name="template_slug" value="<%= tpl.value %>" x-model="templateSlug"
+                                           class="text-forest-600 focus:ring-forest-500">
+                                    <span class="font-semibold text-slate-900"><%= tpl.compositionId %></span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 mt-1 leading-snug"><%= tpl.description %></div>
+                            </label>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold text-slate-900">2. Daftar Scene, Aset Visual &amp; Teks Overlay</h2>
+                    <a href="/dashboard/content/assets?content_id=<%= project.generated_content_id %>" class="btn-secondary !px-2.5 !py-1 text-[11px]">
+                        + Unggah Aset Visual
+                    </a>
+                </div>
+
+                <div class="space-y-3">
+                    <% scenes.forEach((scene, idx) => { %>
+                        <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-2.5">
+                            <input type="hidden" name="scenes[<%= idx %>][id]" value="<%= scene.id %>">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold">Scene <%= idx + 1 %></span>
+                                    <input type="text" name="scenes[<%= idx %>][title]" value="<%= scene.title %>"
+                                           class="rounded border border-slate-300 px-2 py-1 text-xs font-medium w-44">
+                                </div>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <label class="text-[11px] text-slate-500">Durasi (d):</label>
+                                    <input type="number" step="0.5" min="1" max="45" name="scenes[<%= idx %>][duration_seconds]" value="<%= scene.duration_seconds %>"
+                                           class="w-16 rounded border border-slate-300 px-2 py-1 text-xs">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Aset Visual (Foto/Video)</label>
+                                    <select name="scenes[<%= idx %>][media_asset_id]" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs bg-white">
+                                        <option value="">— Placeholder Studio Sesuai Kategori —</option>
+                                        <% for (const va of visualAssets) { %>
+                                            <option value="<%= va.id %>" <%= scene.media_asset_id === va.id ? 'selected' : '' %>>[<%= va.asset_type.toUpperCase() %>] <%= va.original_name %></option>
+                                        <% } %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Teks Overlay Layar</label>
+                                    <input type="text" name="scenes[<%= idx %>][overlay_text]" value="<%= scene.overlay_text %>"
+                                           class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="panel p-4 flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="subtitle_enabled" value="1" x-model="subtitleEnabled" <%= project.subtitle_enabled ? 'checked' : '' %>
+                           class="rounded border-slate-300 text-forest-600 focus:ring-forest-500">
+                    Aktifkan Subtitle Otomatis
+                </label>
+                <button type="submit" class="btn-primary text-xs">Simpan Draft Editor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function videoEditorStudio(cfg) {
+    return {
+        scenes: cfg.scenes || [],
+        activeSceneIndex: 0,
+        templateSlug: cfg.templateSlug || 'product_showcase',
+        subtitleEnabled: !!cfg.subtitleEnabled,
+        subtitlePreview: cfg.subtitlePreview || '',
+        renderStatus: cfg.renderStatus || 'draft',
+        renderProgress: cfg.renderProgress || 0,
+        renderStage: cfg.renderStage || 'Siap dirender',
+        get activeScene() {
+            return this.scenes[this.activeSceneIndex] || this.scenes[0] || null;
+        },
+    };
+}
+</script>

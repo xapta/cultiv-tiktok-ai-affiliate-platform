@@ -1,0 +1,257 @@
+<%
+    const gemMeta = geminiTtsProfile.metadata || {};
+    const gemModelId = gemMeta.model_id || 'gemini-2.5-flash-preview-tts';
+    const gemPace = gemMeta.pace_preset || 'normal';
+    const gemStyle = gemMeta.style_instruction || 'Ucapkan secara natural, ramah, jelas, dan bertempo sedang dalam Bahasa Indonesia seperti praktisi tanaman hias.';
+    const badgeFor = (st) => {
+        if (st === 'connected') return ['badge-ok', 'Terhubung'];
+        if (st === 'failed') return ['badge-err', 'Gagal'];
+        if (st === 'configured_untested') return ['badge-warn', 'Belum Diuji'];
+        return ['badge-muted', 'Belum Dikonfigurasi'];
+    };
+    const [gemBadgeClass, gemBadgeText] = badgeFor(geminiTtsProfile.connection_status);
+    const [gcBadgeClass, gcBadgeText] = badgeFor(profile.connection_status);
+%>
+
+<div x-data="{ tab: '<%= activeTab %>' }" class="space-y-4">
+    <div class="panel p-4">
+        <form method="POST" action="/settings/tts/provider" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Provider TTS Utama (Default)</label>
+                    <select name="default_tts_provider" class="mt-1 rounded-lg border-slate-300 text-sm focus:border-forest-600 focus:ring-forest-600">
+                        <option value="google_gemini_tts" <%= defaultTtsSlug === 'google_gemini_tts' ? 'selected' : '' %>>Google Gemini TTS (Gemini Developer API)</option>
+                        <option value="google_cloud_tts" <%= defaultTtsSlug === 'google_cloud_tts' ? 'selected' : '' %>>Google Cloud Text-to-Speech</option>
+                    </select>
+                </div>
+                <p class="text-xs text-slate-500 sm:mt-4 max-w-xl">
+                    Pipeline video &amp; antrean voiceover otomatis memakai provider utama ini tanpa fallback diam-diam ke provider yang belum dikonfigurasi.
+                </p>
+            </div>
+            <button type="submit" class="btn-primary text-xs flex-shrink-0">Simpan Provider Utama</button>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" @click="tab = 'google_gemini_tts'"
+                :class="tab === 'google_gemini_tts' ? 'border-forest-600 ring-1 ring-forest-600 bg-white' : 'border-slate-200 bg-white/70 hover:bg-white'"
+                class="text-left rounded-xl border p-4 transition flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-900">1. Google Gemini TTS</span>
+                    <% if (defaultTtsSlug === 'google_gemini_tts') { %>
+                        <span class="badge-ok">Default</span>
+                    <% } %>
+                </div>
+                <div class="text-xs text-slate-500 mt-1 truncate">
+                    Model: <span class="font-mono text-slate-700"><%= gemModelId %></span> · Voice: <span class="font-semibold text-slate-700"><%= geminiTtsProfile.voice_id || 'Kore' %></span>
+                </div>
+            </div>
+            <span class="<%= gemBadgeClass %> flex-shrink-0"><%= gemBadgeText %></span>
+        </button>
+
+        <button type="button" @click="tab = 'google_cloud_tts'"
+                :class="tab === 'google_cloud_tts' ? 'border-forest-600 ring-1 ring-forest-600 bg-white' : 'border-slate-200 bg-white/70 hover:bg-white'"
+                class="text-left rounded-xl border p-4 transition flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-900">2. Google Cloud TTS</span>
+                    <% if (defaultTtsSlug === 'google_cloud_tts') { %>
+                        <span class="badge-ok">Default</span>
+                    <% } %>
+                </div>
+                <div class="text-xs text-slate-500 mt-1 truncate">
+                    Voice: <span class="font-mono text-slate-700"><%= profile.voice_id || 'Belum dipilih' %></span> · <%= profile.language_code %>
+                </div>
+            </div>
+            <span class="<%= gcBadgeClass %> flex-shrink-0"><%= gcBadgeText %></span>
+        </button>
+    </div>
+
+    <!-- TAB 1: GOOGLE GEMINI TTS -->
+    <div x-show="tab === 'google_gemini_tts'" x-cloak x-data="geminiTtsPanel()" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 panel p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Google Gemini TTS (Gemini Developer API)</h2>
+                    <p class="text-xs text-slate-500">Menggunakan ulang Gemini API Key dari menu AI Provider.</p>
+                </div>
+                <span class="<%= gemBadgeClass %>"><%= gemBadgeText %></span>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                    <span class="text-slate-500">Status Gemini API Key (Shared):</span>
+                    <% if (geminiTtsHasKey) { %>
+                        <span class="font-semibold text-emerald-700 ml-1">Tersedia (<%= geminiTtsMaskedKey %>)</span>
+                    <% } else { %>
+                        <span class="font-semibold text-amber-700 ml-1">Belum dikonfigurasi</span>
+                    <% } %>
+                </div>
+                <a href="/settings/ai-providers?tab=google_gemini" class="text-forest-700 font-medium underline">
+                    <%= geminiTtsHasKey ? 'Kelola di AI Provider' : 'Hubungkan di AI Provider →' %>
+                </a>
+            </div>
+
+            <form method="POST" action="/settings/tts/gemini" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Model Gemini TTS Resmi</label>
+                        <select name="model_id" x-model="modelId" class="w-full rounded-lg border-slate-300 text-xs focus:border-forest-600 focus:ring-forest-600">
+                            <% for (const m of geminiTtsModels) { %>
+                                <option value="<%= m.id %>" <%= gemModelId === m.id ? 'selected' : '' %>><%= m.name %> (<%= m.id %>)</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Bahasa</label>
+                        <select name="language_code" class="w-full rounded-lg border-slate-300 text-xs">
+                            <option value="id-ID" selected>Bahasa Indonesia (id-ID)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Voice Prebuilt Resmi</label>
+                        <select name="voice_id" x-model="voiceId" class="w-full rounded-lg border-slate-300 text-xs focus:border-forest-600 focus:ring-forest-600">
+                            <% for (const v of geminiTtsVoices) { %>
+                                <option value="<%= v.name %>" <%= (geminiTtsProfile.voice_id || 'Kore') === v.name ? 'selected' : '' %>>
+                                    <%= v.name %> — <%= v.trait %>
+                                </option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tempo Bicara (Prompt Cue)</label>
+                        <select name="pace_preset" x-model="pacePreset" class="w-full rounded-lg border-slate-300 text-xs">
+                            <option value="slow" <%= gemPace === 'slow' ? 'selected' : '' %>>Pelan &amp; Tenang</option>
+                            <option value="normal" <%= gemPace === 'normal' ? 'selected' : '' %>>Normal / Sedang</option>
+                            <option value="fast" <%= gemPace === 'fast' ? 'selected' : '' %>>Sedikit Cepat &amp; Dinamis</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Instruksi Gaya Bicara / Tone (Style Prompt)</label>
+                    <textarea name="style_instruction" x-model="styleInstruction" rows="2"
+                              class="w-full rounded-lg border-slate-300 text-xs focus:border-forest-600 focus:ring-forest-600"></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="submit" class="btn-primary text-xs">Simpan Pengaturan Gemini TTS</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+            <div class="panel p-5 space-y-3">
+                <h2 class="text-sm font-semibold text-slate-900">Preview Suara — Google Gemini TTS</h2>
+                <p class="text-xs text-slate-500">Audio dihasilkan langsung dari Gemini TTS API.</p>
+                <textarea x-model="previewText" rows="3" maxlength="600"
+                          class="w-full rounded-lg border-slate-300 text-xs focus:border-forest-600 focus:ring-forest-600"></textarea>
+                <button type="button" @click="generatePreview()" :disabled="previewing" class="btn-primary w-full text-xs">
+                    <span x-show="!previewing">Generate Preview Voice</span>
+                    <span x-show="previewing" x-cloak>Membuat audio...</span>
+                </button>
+
+                <template x-if="previewError">
+                    <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800" x-text="previewError"></div>
+                </template>
+
+                <template x-if="audioSrc">
+                    <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+                        <audio controls :src="audioSrc" class="w-full"></audio>
+                        <div class="flex items-center justify-between text-[11px] text-slate-600">
+                            <span x-text="'Durasi: ' + durationSec + ' detik · ' + sampleRate + ' Hz'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="panel p-4 space-y-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Panduan Karakter Voice Resmi</h3>
+                <div class="max-h-48 overflow-y-auto divide-y divide-slate-100 text-[11px]">
+                    <% for (const v of geminiTtsVoices) { %>
+                        <div class="py-1.5 flex items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-800"><%= v.name %></span>
+                            <span class="text-slate-500 text-right"><%= v.trait %> · <%= v.recommended_for %></span>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: GOOGLE CLOUD TTS -->
+    <div x-show="tab === 'google_cloud_tts'" x-cloak class="panel p-5 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Google Cloud Text-to-Speech (Alternatif)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Memerlukan proyek Google Cloud dengan Text-to-Speech API aktif.</p>
+            </div>
+            <span class="<%= gcBadgeClass %>"><%= gcBadgeText %></span>
+        </div>
+
+        <form method="POST" action="/settings/tts" class="space-y-4 max-w-2xl">
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Google Cloud TTS API Key</label>
+                <input type="password" name="api_key" autocomplete="new-password"
+                       placeholder="<%= hasCredential ? 'Tersimpan aman (' + maskedCredential + ') — isi untuk mengganti' : 'AIza...' %>"
+                       class="w-full rounded-lg border-slate-300 text-sm focus:border-forest-600 focus:ring-forest-600">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Bahasa Dubbing</label>
+                    <select name="language_code" class="w-full rounded-lg border-slate-300 text-sm">
+                        <option value="id-ID" selected>Bahasa Indonesia (id-ID)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Voice ID (Google Cloud)</label>
+                    <input type="text" name="voice_id" value="<%= profile.voice_id %>" placeholder="id-ID-Wavenet-A" class="w-full rounded-lg border-slate-300 text-sm">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary text-xs">Simpan Google Cloud TTS</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function geminiTtsPanel() {
+    return {
+        modelId: <%- JSON.stringify(gemModelId) %>,
+        voiceId: <%- JSON.stringify(geminiTtsProfile.voice_id || 'Kore') %>,
+        pacePreset: <%- JSON.stringify(gemPace) %>,
+        styleInstruction: <%- JSON.stringify(gemStyle) %>,
+        previewText: 'Halo, selamat datang di Plant Coaction. Hari ini kita akan membahas cara merawat tanaman hias agar tumbuh sehat dan subur.',
+        previewing: false, previewError: '', audioSrc: '', durationSec: 0, sampleRate: 24000,
+        async generatePreview() {
+            if (this.previewing) return;
+            this.previewing = true; this.previewError = ''; this.audioSrc = '';
+            try {
+                const res = await fetch('/settings/tts/gemini/preview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        text: this.previewText,
+                        model_id: this.modelId,
+                        voice_id: this.voiceId,
+                        pace_preset: this.pacePreset,
+                        style_instruction: this.styleInstruction
+                    })
+                });
+                const data = await res.json();
+                if (!data.ok) {
+                    this.previewError = data.message || 'Gagal menghasilkan preview suara Gemini TTS.';
+                } else {
+                    this.audioSrc = 'data:' + (data.mime_type || 'audio/wav') + ';base64,' + data.audio_base64;
+                    this.durationSec = data.duration_seconds || 0;
+                    this.sampleRate = data.sample_rate || 24000;
+                }
+            } catch (e) { this.previewError = 'Kesalahan jaringan saat memanggil preview Gemini TTS.'; }
+            finally { this.previewing = false; }
+        }
+    };
+}
+</script>

@@ -2,9 +2,9 @@ import forms from '@tailwindcss/forms';
 
 export default {
     content: [
-        './resources/views/**/*.blade.php',
+        './views/**/*.ejs',
         './resources/js/**/*.js',
-        './app/**/*.php',
+        './src/**/*.ts',
     ],
     theme: {
         extend: {

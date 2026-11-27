@@ -1,0 +1,200 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5">
+        <a href="/dashboard/content"
+           class="px-2.5 py-1 rounded-full text-xs font-medium border <%= statusFilter === '' ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' %>">
+            Semua (<%= totalCount %>)
+        </a>
+        <% for (const st of statuses) { const cnt = statusCounts[st.value] || 0; %>
+            <a href="/dashboard/content?status=<%= st.value %>"
+               class="px-2.5 py-1 rounded-full text-xs font-medium border <%= statusFilter === st.value ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' %>">
+                <%= st.label %> (<%= cnt %>)
+            </a>
+        <% } %>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="/dashboard/content/research" class="btn-secondary text-xs">+ Riset Produk AI</a>
+        <a href="/dashboard/content/scripts" class="btn-primary text-xs">+ Buat Naskah &amp; Video</a>
+    </div>
+</div>
+
+<form method="GET" action="/dashboard/content" class="panel p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+    <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Cari Judul / Hook / Caption</label>
+        <input type="text" name="q" value="<%= search %>" placeholder="Kata kunci produk atau judul..."
+               class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+    </div>
+    <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Kategori Produk</label>
+        <select name="category_id" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
+            <option value="">Semua Kategori</option>
+            <% for (const root of categoryTree) { %>
+                <option value="<%= root.id %>" <%= categoryIdFilter === root.id ? 'selected' : '' %>><%= root.name %></option>
+            <% } %>
+        </select>
+    </div>
+    <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Format Konten</label>
+        <select name="content_format" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
+            <option value="">Semua Format</option>
+            <% for (const [fk, fl] of Object.entries(contentFormats)) { %>
+                <option value="<%= fk %>" <%= formatFilter === fk ? 'selected' : '' %>><%= fl %></option>
+            <% } %>
+        </select>
+    </div>
+    <div class="flex items-end gap-2">
+        <button type="submit" class="btn-primary text-xs flex-1">Terapkan Filter</button>
+        <a href="/dashboard/content" class="btn-secondary text-xs">Reset</a>
+    </div>
+</form>
+
+<% if (selectedContent) { %>
+    <div class="panel p-5 border-forest-300 ring-1 ring-forest-200 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="badge-ok"><%= selectedContent.category || 'General' %></span>
+                    <% if (selectedContent.content_format) { %>
+                        <span class="badge-muted"><%= selectedContent.content_format.replace('_', ' ') %></span>
+                    <% } %>
+                    <span class="<%= selectedContent.experience_mode === 'first_hand' ? 'badge-ok' : 'badge-muted' %>">
+                        <%= selectedContent.experience_mode === 'first_hand' ? 'First-Hand' : 'Research-Based' %>
+                    </span>
+                    <span class="badge-muted"><%= selectedContent.status.replace('_', ' ').toUpperCase() %></span>
+                </div>
+                <h2 class="text-base font-semibold text-slate-900 mt-1.5"><%= selectedContent.title %></h2>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/dashboard/content/scripts/<%= selectedContent.id %>/continue-editor" class="btn-secondary text-xs">Buka Video Editor</a>
+                <a href="/dashboard/content" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1">Tutup ✕</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 flex flex-col items-center">
+                <div class="w-full max-w-[270px] aspect-[9/16] rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-5 text-center">
+                    <div class="text-xs font-semibold text-slate-700">Preview Studio 9:16</div>
+                    <p class="text-[11px] text-slate-500 mt-1">Buka Video Editor untuk memilih template, visual, subtitle, dan pratinjau scene.</p>
+                    <a href="/dashboard/content/scripts/<%= selectedContent.id %>/continue-editor" class="btn-primary text-xs mt-3">Ke Video Editor</a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-4">
+                <form method="POST" action="/dashboard/content/<%= selectedContent.id %>/metadata" class="rounded-lg border border-slate-200 p-3.5 space-y-2.5 bg-slate-50/70 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-800">Edit Caption, Hashtag &amp; Affiliate Disclosure</span>
+                        <button type="submit" class="btn-secondary !py-1 text-xs">Simpan Metadata</button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 mb-0.5">Caption TikTok</label>
+                        <textarea name="caption" rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><%= selectedContent.caption %></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-600 mb-0.5">Hashtags</label>
+                            <input type="text" name="hashtags_text" value="<%= (selectedContent.hashtags || []).join(' ') %>"
+                                   class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-600 mb-0.5">Affiliate Disclosure</label>
+                            <input type="text" name="disclosure_text" value="<%= selectedContent.disclosure_text %>"
+                                   placeholder="Tautan produk tersedia di keranjang kuning (affiliate)."
+                                   class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                    </div>
+                </form>
+
+                <form method="POST" action="/dashboard/content/<%= selectedContent.id %>/approval" class="rounded-lg border border-slate-200 p-3.5 space-y-3 bg-white">
+                    <div class="text-xs font-semibold text-slate-800">Keputusan Persetujuan (Human-in-the-Loop)</div>
+                    <div>
+                        <label class="block text-xs text-slate-600 mb-1">Catatan Review / Revisi (Opsional)</label>
+                        <textarea name="notes" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                  placeholder="Catatan kualitas visual, akurasi klaim, atau arahan revisi..."><%= selectedContent.approval_notes || '' %></textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="submit" name="decision" value="approve" class="btn-primary text-xs">Setujui (Approve)</button>
+                        <button type="submit" name="decision" value="submit" class="btn-secondary text-xs">Tandai Pending Approval</button>
+                        <button type="submit" name="decision" value="reject" class="inline-flex items-center rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100">
+                            Tolak / Minta Revisi
+                        </button>
+                        <button type="submit" name="decision" value="archive" class="btn-secondary text-xs text-slate-500">Arsipkan</button>
+                    </div>
+                </form>
+
+                <% if (selectedApprovalLogs.length > 0) { %>
+                    <div class="text-xs">
+                        <div class="font-semibold text-slate-700 mb-1.5">Riwayat Keputusan</div>
+                        <div class="space-y-1">
+                            <% for (const log of selectedApprovalLogs.slice(0, 5)) { %>
+                                <div class="flex items-center justify-between bg-slate-50 rounded px-2.5 py-1.5 border border-slate-200/70">
+                                    <div>
+                                        <span class="font-medium text-slate-800"><%= log.decision.toUpperCase() %></span>
+                                        <span class="text-slate-500">(<%= log.from_status %> → <%= log.to_status %>)</span>
+                                        <% if (log.notes) { %>
+                                            <span class="text-slate-600">— "<%= log.notes %>"</span>
+                                        <% } %>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400"><%= formatWib(log.created_at) %> WIB</span>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<div class="panel overflow-hidden">
+    <% if (contents.length === 0) { %>
+        <div class="p-10 text-center space-y-2">
+            <div class="text-sm font-semibold text-slate-700">Belum ada konten yang sesuai filter</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Mulai riset produk lintas kategori melalui Universal AI Product Research atau buat naskah video di Script Generator.</p>
+            <div class="pt-2 flex justify-center gap-2">
+                <a href="/dashboard/content/research" class="btn-secondary text-xs">Mulai Riset Produk</a>
+                <a href="/dashboard/content/scripts" class="btn-primary text-xs">Buat Naskah Pertama</a>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="px-4 py-2.5">Konten</th>
+                        <th class="px-3 py-2.5">Kategori, Format &amp; Template</th>
+                        <th class="px-3 py-2.5">Status Pipeline</th>
+                        <th class="px-4 py-2.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <% for (const item of contents) {
+                        let badgeClass = 'badge-muted';
+                        if (['approved', 'video_ready'].includes(item.status)) badgeClass = 'badge-ok';
+                        else if (['rendering', 'pending_approval', 'ready_to_render', 'voiceover_ready'].includes(item.status)) badgeClass = 'badge-warn';
+                        else if (item.status === 'rejected') badgeClass = 'badge-err';
+                    %>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-4 py-3">
+                                <div class="font-semibold text-slate-900"><%= item.title %></div>
+                                <div class="text-[11px] text-slate-500 truncate max-w-xs mt-0.5"><%= item.hook || 'Draft naskah' %></div>
+                            </td>
+                            <td class="px-3 py-3 text-slate-600">
+                                <div class="font-medium text-slate-800"><%= item.category || 'General' %></div>
+                                <div class="text-[11px] text-slate-500"><%= (item.content_format || '').replace('_', ' ') %> · <%= item.target_duration_seconds %>d</div>
+                            </td>
+                            <td class="px-3 py-3">
+                                <span class="<%= badgeClass %>"><%= item.status.replace('_', ' ') %></span>
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                                <a href="/dashboard/content/scripts?content_id=<%= item.id %>" class="text-slate-600 hover:text-forest-800 font-medium">Naskah</a>
+                                <span class="text-slate-300">·</span>
+                                <a href="/dashboard/content/scripts/<%= item.id %>/continue-editor" class="text-forest-700 hover:text-forest-900 font-medium">Editor</a>
+                                <span class="text-slate-300">·</span>
+                                <a href="/dashboard/content?inspect=<%= item.id %>" class="text-emerald-700 hover:text-emerald-900 font-semibold">Review</a>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>

@@ -1,0 +1,17 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% for (const pillar of pillars) { %>
+        <div class="panel p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-slate-900"><%= pillar.name %></h3>
+                <span class="badge-ok"><%= pillar.target_ratio_percent %>%</span>
+            </div>
+            <p class="text-xs text-slate-600"><%= pillar.goal %></p>
+            <div class="text-[11px] text-slate-400 pt-1">Ide tersimpan: <%= pillar.ideas_count %></div>
+        </div>
+    <% } %>
+</div>
+
+<div class="panel p-6 text-center space-y-2">
+    <h3 class="text-sm font-semibold text-slate-900">Bank Ide Konten (<%= ideas.length %>)</h3>
+    <p class="text-xs text-slate-500">Gunakan <a href="/dashboard/content/research" class="text-forest-700 underline">AI Content Research</a> untuk menghasilkan ide konten lintas kategori.</p>
+</div>
